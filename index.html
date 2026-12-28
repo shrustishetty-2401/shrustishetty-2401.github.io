@@ -140,7 +140,7 @@ footer a:hover{color:#2130c4;text-decoration-thickness:3px}footer :focus-visible
 #more,#small a,#addr{display:inline-flex;align-items:center;min-height:44px}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.proj:hover .wag{animation:none}}
 </style></head><body>
-<a id="banner" href="#versions"><b class="ver">Version 1.5</b><span>A better me, every two weeks.</span><span id="next"></span></a>
+<a id="banner" href="#versions"><b class="ver">Version 1.6</b><span>A better me, every two weeks.</span><span id="next"></span></a>
 <main>
 <div id="hero">
 <header><p>Psst, this screen is a sketchpad. Draw on it.</p>
@@ -241,7 +241,7 @@ footer a:hover{color:#2130c4;text-decoration-thickness:3px}footer :focus-visible
 <text class="z" x="222" y="20">z</text><text class="z" x="233" y="0" style="font-size:18px">z</text></svg>
 </section>
 </main>
-<footer><span>Shrusti Shetty</span><span><span class="ver">Version 1.5</span><a href="release-notes.html">Release notes</a></span></footer>
+<footer><span>Shrusti Shetty</span><span><span class="ver">Version 1.6</span><a href="release-notes.html">Release notes</a></span></footer>
 <script>
 {
 const $=i=>document.getElementById(i),TAU=Math.PI*2;
@@ -343,13 +343,20 @@ let ac;function sing(u){
  const f=262*2**([0,2,4,7,9,12,14,16][Math.min(7,Math.floor(u*8))]/12),o=ac.createOscillator(),v=ac.createGain(),n=ac.currentTime;
  o.type='triangle';o.frequency.value=f;v.gain.setValueAtTime(0,n);v.gain.linearRampToValueAtTime(.16,n+.02);v.gain.exponentialRampToValueAtTime(.001,n+1.1);
  o.connect(v).connect(ac.destination);o.start(n);o.stop(n+1.15)}catch(e){}}
+// Boo Boo's voice: a real meow and purr, loaded only when someone reaches for the cat.
+let clip,said=0;const loadVoice=()=>clip||(clip=fetch('boo-boo.mp3').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).catch(()=>{clip=null}));
+let sound;async function speak(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume();
+ if(!sound){const data=await loadVoice();if(!data)return;sound=sound||await ac.decodeAudioData(data.slice(0))}
+ if(ac.currentTime<said)return;said=ac.currentTime+sound.duration;const n=ac.createBufferSource();n.buffer=sound;n.connect(ac.destination);n.start();self.catPlays=(self.catPlays||0)+1}catch(e){}}
+for(const t of ['pointerenter','focus'])$('cat').addEventListener(t,loadVoice);
 // Boo Boo watches the pointer, blinks, and likes to be petted.
 let petting=0;const cat=$('cat'),flick=()=>{cat.classList.remove('flick');void cat.offsetWidth;cat.classList.add('flick')};
 addEventListener('pointermove',e=>{const r=cat.getBoundingClientRect(),x=e.clientX-r.left-r.width*.32,y=e.clientY-r.top-r.height*.4,d=Math.hypot(x,y)||1,k=Math.min(1,d/60);
  $('look').setAttribute('transform',`translate(${(x/d*5*k).toFixed(1)} ${(y/d*3*k).toFixed(1)})`)});
 setInterval(()=>{if(petting||still.matches||!seen)return;cat.classList.add('shut');setTimeout(()=>petting||cat.classList.remove('shut'),160)},4300);
-cat.addEventListener('click',()=>{clearTimeout(petting);cat.classList.add('shut');$('purr').textContent='purrrr';flick();sing(.8);setTimeout(()=>sing(.99),110);
- petting=setTimeout(()=>{petting=0;cat.classList.remove('shut');$('purr').textContent='Boo Boo'},1900)});
+cat.addEventListener('click',()=>{clearTimeout(petting);cat.classList.add('shut');$('purr').textContent='Meow!';flick();speak();
+ setTimeout(()=>{if(petting)$('purr').textContent='purrrr'},750);
+ petting=setTimeout(()=>{petting=0;cat.classList.remove('shut');$('purr').textContent='Boo Boo'},3600)});
 const at=e=>{const r=hero.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
 let down=null;
 hero.addEventListener('pointerdown',e=>{if(e.button||e.target.closest('a,button'))return;down=at(e);cur=null});
@@ -374,7 +381,7 @@ pick(0);build();
 
 // Main release (every two weeks): set done:true, write its note, update current, and add it to release-notes.html.
 // Minor fix in between: only raise current (1.6, 1.7, 2.1) and add a short entry to release-notes.html.
-const current='1.5';
+const current='1.6';
 const versions=[
  {name:'1',day:[2026,12,28],done:true,note:'The first one. My story, five projects, a screen you can draw on, and Boo Boo the cat.'},
  {name:'1.5',day:[2026,12,28],done:true,note:'Spot the spam: a live demo you can try, with the full story of the pipeline behind it.'},{name:'2',day:[2027,1,11]},{name:'3',day:[2027,1,25]}];

@@ -17,9 +17,13 @@
 :root{color-scheme:dark;--blue:#2130c4;--paper:#fff;--pink:#ffb0d0;--gut:max(4vw,18px)}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--blue);color:var(--paper);font:17px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
-#hero{position:relative;min-height:100vh;min-height:100svh;display:flex;flex-direction:column;padding:0 var(--gut) 32px;overflow:hidden;touch-action:pan-y;cursor:crosshair}
+#hero{position:relative;min-height:calc(100vh - 52px);min-height:calc(100svh - 52px);display:flex;flex-direction:column;padding:0 var(--gut) 32px;overflow:hidden;touch-action:pan-y;cursor:crosshair}
 #hero.drawing{user-select:none;-webkit-user-select:none}
 canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#banner{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:2px 18px;min-height:52px;padding:8px var(--gut);background:var(--pink);color:#141d80;text-decoration:none;font-weight:600;line-height:1.25}
+#banner b{font:400 23px/1.1 Shrikhand,Georgia,serif}
+#banner:hover span{text-decoration:underline;text-underline-offset:4px}
+#banner:focus-visible{outline-color:#141d80;outline-offset:-5px}
 header{display:flex;justify-content:space-between;align-items:center;gap:16px;padding-block:14px}
 header p{margin:0;font:400 17px/1.3 Kalam,cursive}
 nav{display:flex;gap:clamp(10px,2vw,22px)}
@@ -41,15 +45,35 @@ h1{margin:0;font:400 11.9vw/.95 Shrikhand,Georgia,serif;white-space:nowrap;lette
 #mail:hover{background:var(--paper);color:#141d80}
 #band #clear{left:46%;top:0;max-width:none;min-height:44px;padding:0 16px;border:2px solid var(--pink);border-radius:99px;background:var(--blue);color:var(--pink);font:700 16px Kalam,cursive;cursor:pointer}
 #band #clear[hidden]{display:none}
-@media(max-width:1139px){#band{flex:1 0 clamp(500px,82vw,600px)}}
+@media(max-width:480px){#band button{max-width:92px;padding-inline:0}}
+@media(max-width:1139px){#contact{padding-bottom:130px}#band #clear{left:auto;right:0;top:62%;transform:none}#band{flex:1 0 clamp(500px,82vw,600px)}}
 @media(max-width:819px){
  h1{font-size:22.6vw;line-height:.86;white-space:normal;padding-top:8px}
  #foot{grid-template-columns:minmax(0,1fr)}
  #detail{order:-1}
- #band #clear{left:auto;right:0;transform:none}
 }
 @media(max-width:760px){header{flex-wrap:wrap;gap:0 16px;padding-block:8px}header p{order:1;width:100%}nav{width:100%;justify-content:space-between}}
 
+/* Boo Boo */
+#cat,#nap{--fur:#8f95ab;overflow:visible}
+#band #cat{padding:0;max-width:none;min-height:0;transform:none}
+#cat svg{display:block;width:100%;height:auto;overflow:visible}
+.fur{fill:var(--fur);stroke:var(--paper);stroke-width:4.5;stroke-linejoin:round}
+.pk{fill:#d9a3bb}.dk{fill:#15172b}.eye{fill:#e6df72;stroke:#15172b;stroke-width:2}
+.ln{fill:none;stroke:#15172b;stroke-width:3;stroke-linecap:round}
+.wh{fill:none;stroke:var(--paper);stroke-width:2;stroke-linecap:round}
+.bell{fill:#d58ff0;stroke:#15172b;stroke-width:2.5}
+.tail path{fill:none;stroke-linecap:round}.tail{transform-origin:168px 134px}
+.closed,.shut .open{display:none}.shut .closed{display:inline}
+#purr{transform:none;pointer-events:none}
+.flick .tail{animation:flick .5s ease-in-out 3}
+@keyframes flick{25%{transform:rotate(-13deg)}75%{transform:rotate(7deg)}}
+#nap{position:absolute;right:var(--gut);bottom:-3px;width:clamp(140px,21vw,270px)!important;margin:0!important}
+#contact{position:relative}
+.z{font:700 26px Kalam,cursive;fill:var(--paper)}
+.breathe{transform-origin:110px 120px;animation:breathe 4s ease-in-out infinite}
+@keyframes breathe{50%{transform:scaleY(1.035)}}
+@media(prefers-reduced-motion:reduce){.breathe,.flick .tail{animation:none}}
 /* Sections below the opening screen */
 html{scroll-behavior:smooth}
 section{padding:clamp(56px,8vw,112px) var(--gut)}
@@ -84,6 +108,15 @@ figcaption{margin-top:12px;font:400 18px/1.3 Kalam,cursive;text-align:center}
 #me .big{margin:0;font-size:clamp(20px,1.9vw,25px);line-height:1.45}
 #me h3{font-size:26px}#me h3+*{margin-top:10px}#me ul{padding-left:20px;margin-bottom:0}
 dl{margin:0}dt{font-weight:600}dd{margin:0 0 14px}
+#versions h2{margin-bottom:20px}
+#versions>p{font-size:clamp(18px,1.7vw,21px);margin-block:0 clamp(32px,5vw,64px);max-width:1240px;padding-right:max(0px,100% - 62ch)}
+#grow{list-style:none;padding:0;margin-block:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+#grow svg{display:block;width:100%;height:auto;overflow:visible}
+#grow .todo .ink{stroke-width:3.5;stroke-dasharray:6 7}
+#grow div{padding:14px 16px 0 0}
+#grow h3{font-size:clamp(23px,2.3vw,30px)}
+#grow p{margin:6px 0 0}
+#grow .day{font:700 18px/1.3 Kalam,cursive}
 #contact h2{font-size:clamp(56px,12vw,170px);margin-bottom:24px}
 #addr{font-size:clamp(20px,3.4vw,40px);font-weight:600;overflow-wrap:anywhere}
 .row{display:flex;flex-wrap:wrap;gap:12px 28px;align-items:center;margin-top:24px}
@@ -93,13 +126,19 @@ dl{margin:0}dt{font-weight:600}dd{margin:0 0 14px}
 #contact svg{display:block;width:calc(100% + 2*var(--gut));max-width:none;height:auto;margin-inline:calc(-1*var(--gut));margin-bottom:24px}
 #ask{max-width:1240px;padding-right:max(0px,100% - 62ch)}
 #contact{padding-top:0}
+footer{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0 24px;padding:10px var(--gut);background:var(--pink);color:#141d80}
+footer .ver{font-weight:600}
+footer a{display:inline-flex;align-items:center;min-height:44px;margin-left:16px}
+footer a:hover{color:#2130c4;text-decoration-thickness:3px}footer :focus-visible{outline-color:#141d80}
 .wag{transform-box:fill-box;transform-origin:50% 100%}.proj:hover .wag{animation:wag .7s ease-in-out 3}
 @keyframes wag{25%{transform:rotate(-9deg)}75%{transform:rotate(9deg)}}
 @media(max-width:819px){#jobs>li,.proj,#small,#me{grid-template-columns:minmax(0,1fr)}#jobs>li{padding-left:40px}.proj:nth-of-type(even) figure{order:0}figure svg{max-width:440px;margin-inline:auto}}
+@media(max-width:819px){#grow{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:36px}}
 @media(max-width:380px){header nav a{font-size:16px}header p{font-size:16px}#band button{font-size:16px;max-width:88px;padding-inline:0}}
 #more,#small a,#addr{display:inline-flex;align-items:center;min-height:44px}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.proj:hover .wag{animation:none}}
 </style></head><body>
+<a id="banner" href="#versions"><b class="ver">Version 1</b><span>A better me, every two weeks.</span><span id="next"></span></a>
 <main>
 <div id="hero">
 <header><p>Psst, this screen is a sketchpad. Draw on it.</p>
@@ -108,7 +147,16 @@ dl{margin:0}dt{font-weight:600}dd{margin:0 0 14px}
 <div id="band">
 <p class="tag" id="t0">I doodle</p><p class="tag" id="t1">I sing</p><p class="tag" id="t2">I build</p>
 <button id="p0" aria-pressed="true">Spam email pipeline</button><button id="p1" aria-pressed="false">Number plate reader</button><button id="p2" aria-pressed="false">Hand gesture control</button>
-<button id="clear" hidden>Clear my doodles</button>
+<button id="cat" aria-label="Pet Boo Boo the cat"><svg viewBox="0 0 215 146" aria-hidden="true">
+<g class="tail"><path d="M166 134C194 132 204 146 202 168 200 186 208 194 216 188" style="stroke:var(--paper);stroke-width:21"/><path d="M160 134C194 132 204 146 202 168 200 186 208 194 216 188" style="stroke:var(--fur);stroke-width:12"/></g>
+<path class="fur" d="M46 144C38 116 44 92 64 86 100 58 160 70 176 112 181 126 180 144 172 144Z"/>
+<path class="ln" d="M124 140C116 114 136 98 158 108"/>
+<path class="fur" d="M50 144Q48 129 62 129 76 129 75 144ZM79 144Q78 129 91 129 105 129 104 144ZM122 144Q122 130 138 130 154 130 153 144Z"/>
+<path d="M42 92Q68 114 96 91" style="fill:none;stroke:#15172b;stroke-width:9"/><path class="fur" d="M30 50 25 11Q26 3 33 8L54 28Q67 24 81 28L101 8Q108 3 109 11L106 50Q110 62 106 74 96 98 68 98 40 98 30 76 26 62 30 50Z"/><path class="pk" d="M35 41 32 19 48 31ZM101 41 102 19 87 31Z"/>
+<g class="open"><circle class="eye" cx="50" cy="58" r="10.5"/><circle class="eye" cx="86" cy="58" r="10.5"/><g id="look"><ellipse class="dk" cx="50" cy="58" rx="4" ry="7.5"/><ellipse class="dk" cx="86" cy="58" rx="4" ry="7.5"/></g></g>
+<path class="ln closed" d="M41 58Q50 66 59 58M77 58Q86 66 95 58"/><path class="dk" d="M62 72H74L68 79Z"/><path class="ln" d="M68 79Q63 87 56 83M68 79Q73 87 80 83"/><path class="wh" d="M40 74 16 70M40 80 18 84M96 74 120 70M96 80 118 84"/>
+<circle class="bell" cx="69" cy="112" r="7"/><path class="ln" d="M69 113V118"/></svg></button><p class="tag" id="purr" aria-live="polite">Boo Boo</p>
+<button id="clear" aria-label="Clear my doodles" hidden>Clear</button>
 </div>
 <div id="foot">
 <div><p>I spent four years at LTIMindtree helping Microsoft customers with Power BI. Now I’m studying Applied Data Intelligence at San José State and building data pipelines of my own.</p></div>
@@ -165,12 +213,17 @@ dl{margin:0}dt{font-weight:600}dd{margin:0 0 14px}
 <h2>About me</h2>
 <div id="me">
 <div><p class="big">I started out helping people whose reports had stopped working, tracing each problem back to its source. Now I’m in San José, studying applied data intelligence and building data pipelines from the first load to the final dashboard.</p>
-<p class="big" style="margin-top:20px">Away from the keyboard I sing, read books and doodle. That’s why this site opens with a flower, a book and a music note.</p></div>
+<p class="big" style="margin-top:20px">Away from the keyboard I sing, read books and doodle. That’s why this site opens with a flower, a book and a music note. The grey cat on the book is Boo Boo.</p></div>
 <div><h3>What I work with</h3>
 <dl><dt>Data and pipelines</dt><dd>Airflow, Snowflake, dbt, SQL, MySQL, Pinecone</dd><dt>Machine learning and AI</dt><dd>Python, PyTorch, TensorFlow, Keras, OpenCV, scikit-learn, Pandas, NumPy</dd><dt>Dashboards</dt><dd>Power BI, Tableau, Preset, Excel</dd><dt>Tools and cloud</dt><dd>Azure, Docker, Git, Jupyter, Kusto, Fiddler, Microsoft Copilot</dd></dl>
 <h3 style="margin-top:28px">Training at LTIMindtree</h3>
 <ul><li>Generative AI certification course (internal), Soshin School</li><li>Workshops on LLM fundamentals, prompt design and Copilot</li><li>Deep learning and MLOps basics on Azure Machine Learning</li><li>Power BI: DAX, data modeling and report performance</li></ul></div>
 </div>
+</section>
+<section id="versions" class="pink">
+<h2>Better every version</h2>
+<p>This site is never quite finished, and neither am I. Every two weeks I release a new version with something I’ve learned, built or improved.</p>
+<ol id="grow"></ol>
 </section>
 <section id="contact">
 <svg id="loops" viewBox="0 0 1200 120" aria-hidden="true"><path fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/></svg>
@@ -178,8 +231,14 @@ dl{margin:0}dt{font-weight:600}dd{margin:0 0 14px}
 <p id="ask">I’m looking for a summer 2027 data or AI internship. If you have one, or just want to talk pipelines, write to me.</p>
 <p style="margin-bottom:0;max-width:1240px"><a id="addr" href="mailto:shettysrusti24@gmail.com">shettysrusti24@gmail.com</a></p>
 <div class="row"><button id="copy">Copy email</button><a href="Shrusti_Shetty_Resume.pdf">Resume (PDF)</a><a href="https://www.linkedin.com/in/shettysrusti24/">LinkedIn</a><a href="https://github.com/shrustishetty-2401">GitHub</a><a href="#hero">Back to the sketchpad</a></div>
+<svg id="nap" viewBox="0 0 240 122" role="img" aria-label="Boo Boo the grey cat, curled up asleep">
+<g class="breathe"><path class="fur" d="M18 120C4 82 30 34 92 26 150 20 200 50 206 92 208 106 206 120 200 120Z"/></g>
+<g transform="translate(110 11) rotate(6 68 60)"><path class="fur" d="M30 50 25 11Q26 3 33 8L54 28Q67 24 81 28L101 8Q108 3 109 11L106 50Q110 62 106 74 96 98 68 98 40 98 30 76 26 62 30 50Z"/><path class="pk" d="M35 41 32 19 48 31ZM101 41 102 19 87 31Z"/><path class="ln" d="M41 58Q50 66 59 58M77 58Q86 66 95 58"/><path class="dk" d="M62 72H74L68 79Z"/><path class="ln" d="M68 79Q63 87 56 83M68 79Q73 87 80 83"/><path class="wh" d="M40 74 16 70M40 80 18 84M96 74 120 70M96 80 118 84"/></g>
+<path d="M26 104C50 124 120 108 196 113" style="fill:none;stroke:var(--paper);stroke-width:25;stroke-linecap:round"/><path d="M26 104C50 124 120 108 196 113" style="fill:none;stroke:var(--fur);stroke-width:16;stroke-linecap:round"/>
+<text class="z" x="222" y="20">z</text><text class="z" x="233" y="0" style="font-size:18px">z</text></svg>
 </section>
 </main>
+<footer><span>Shrusti Shetty</span><span><span class="ver">Version 1</span><a href="release-notes.html">Release notes</a></span></footer>
 <script>
 {
 const $=i=>document.getElementById(i),TAU=Math.PI*2;
@@ -250,6 +309,9 @@ function build(){
  const ty=small?s*.34:s*.5;
  put($('t0'),small?w*.5:w*.2,b+ty);put($('t1'),small?w*.5:(a0+a1)/2,small?mid-wave.a-22:b+ty);put($('t2'),small?w*.5:w*.845,small?py-st-40:h*.5-s*1.35);
  ns.forEach(([a,c],i)=>put($('p'+i),a,c+16));
+ // Boo Boo sits on the book
+ const sit=b-bh-s*.05,cw=Math.min(bw*1.3,(sit-2)/146*215),ch=cw*146/215;
+ $('cat').style.width=cw+'px';put($('cat'),m-cw*.5,sit-ch);put($('purr'),m+cw*.12,sit-ch+Math.max(0,ch*.2-6));
  kick();
 }
 const smooth=p=>{g.beginPath();p.forEach((q,i)=>i?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1]));if(p.length===1)g.lineTo(p[0][0]+.1,p[0][1]);g.stroke()};
@@ -278,6 +340,13 @@ let ac;function sing(u){
  const f=262*2**([0,2,4,7,9,12,14,16][Math.min(7,Math.floor(u*8))]/12),o=ac.createOscillator(),v=ac.createGain(),n=ac.currentTime;
  o.type='triangle';o.frequency.value=f;v.gain.setValueAtTime(0,n);v.gain.linearRampToValueAtTime(.16,n+.02);v.gain.exponentialRampToValueAtTime(.001,n+1.1);
  o.connect(v).connect(ac.destination);o.start(n);o.stop(n+1.15)}catch(e){}}
+// Boo Boo watches the pointer, blinks, and likes to be petted.
+let petting=0;const cat=$('cat'),flick=()=>{cat.classList.remove('flick');void cat.offsetWidth;cat.classList.add('flick')};
+addEventListener('pointermove',e=>{const r=cat.getBoundingClientRect(),x=e.clientX-r.left-r.width*.32,y=e.clientY-r.top-r.height*.4,d=Math.hypot(x,y)||1,k=Math.min(1,d/60);
+ $('look').setAttribute('transform',`translate(${(x/d*5*k).toFixed(1)} ${(y/d*3*k).toFixed(1)})`)});
+setInterval(()=>{if(petting||still.matches||!seen)return;cat.classList.add('shut');setTimeout(()=>petting||cat.classList.remove('shut'),160)},4300);
+cat.addEventListener('click',()=>{clearTimeout(petting);cat.classList.add('shut');$('purr').textContent='purrrr';flick();sing(.8);setTimeout(()=>sing(.99),110);
+ petting=setTimeout(()=>{petting=0;cat.classList.remove('shut');$('purr').textContent='Boo Boo'},1900)});
 const at=e=>{const r=hero.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
 let down=null;
 hero.addEventListener('pointerdown',e=>{if(e.button||e.target.closest('a,button'))return;down=at(e);cur=null});
@@ -287,7 +356,7 @@ addEventListener('pointermove',e=>{const p=at(e);
  if(!cur){if(Math.hypot(p[0]-down[0],p[1]-down[1])<5)return;cur=[down];strokes.push(cur);hero.classList.add('drawing');getSelection()?.removeAllRanges();$('clear').hidden=false}
  cur.push(p);kick()});
 const up=e=>{if(down&&!cur&&e.type==='pointerup'){const[a,b]=down,u=(a-wave.x0)/(wave.x1-wave.x0);
-  if(u>0&&u<1&&Math.abs(b-wave.y)<wave.a*1.4){sing(u);plucks.push({u,t:(performance.now()-t0)/1000});kick()}}
+  if(u>0&&u<1&&Math.abs(b-wave.y)<wave.a*1.4){sing(u);flick();plucks.push({u,t:(performance.now()-t0)/1000});kick()}}
  // A touch that turned into a scroll was not a doodle.
  if(e.type==='pointercancel'&&cur){strokes.splice(strokes.indexOf(cur),1);$('clear').hidden=!strokes.length;kick()}
  down=cur=null;hero.classList.remove('drawing')};
@@ -299,6 +368,19 @@ const ro=new ResizeObserver(build);ro.observe(hero);ro.observe(band);
 const io=new IntersectionObserver(e=>{seen=e[0].isIntersecting;if(seen)kick()});io.observe(hero);
 document.fonts?.ready.then(build);
 pick(0);build();
+
+// Releases. To ship one: set done:true and write its note here, then add it to release-notes.html.
+const versions=[
+ {day:[2026,12,28],done:true,note:'The first one. My story, five projects, a screen you can draw on, and Boo Boo the cat.'},
+ {day:[2027,1,11]},{day:[2027,1,25]},{day:[2027,2,8]}];
+const when=d=>new Date(d[0],d[1]-1,d[2]),say=d=>when(d).toLocaleDateString('en-US',{month:'short',day:'numeric'}),today=new Date().setHours(0,0,0,0);
+// Each flower is taller, with more leaves and petals, than the one before.
+const plant=n=>{const top=214-n*46,R=[0,17,30,42][n],leaf=(y,k)=>`<path class="ink" d="M110 ${y}q${k*14} -34 ${k*46} -26q${k*-8} 30 ${k*-46} 26z"/>`;
+ let p='';if(n){for(let i=0;i<=120;i++){const a=Math.PI/2+i/120*TAU,v=R*(.55+.45*Math.abs(Math.sin((n+2)/2*(a-Math.PI/2))));p+=(i?'L':'M')+(110+Math.cos(a)*v).toFixed(1)+' '+(top-R*.55+Math.sin(a)*v).toFixed(1)}p=`<path class="ink" d="${p}z"/><circle class="ink" cx="110" cy="${top-R*.55}" r="${R*.24}"/>`}
+ return`<path class="ink" d="M110 240V${top}"/>${leaf(n?222:top+6,-1)}${leaf(n?206:top+6,1)}${n>1?leaf(178,-1):''}${n>2?leaf(152,1):''}${p}`};
+$('grow').innerHTML=versions.map((v,i)=>`<li class="${v.done?'':'todo'}"><svg viewBox="0 0 220 244" aria-hidden="true">${plant(i)}<path d="M-1 240H221" style="fill:none;stroke:var(--line);stroke-width:5"/></svg><div><h3>Version ${i+1}</h3><p class="day">${v.done?say(v.day):when(v.day)<today?'Coming soon':'Planned for '+say(v.day)}</p>${v.note?`<p>${v.note}</p>`:''}</div></li>`).join('');
+document.querySelectorAll('.ver').forEach(e=>e.textContent='Version '+versions.filter(v=>v.done).length);
+{const n=versions.find(v=>!v.done);if(n&&when(n.day)>=today)$('next').textContent='Next one: '+say(n.day)}
 
 // Thirty envelopes; four are spam.
 $('mails').innerHTML=Array.from({length:30},(_,i)=>{const x=6+i%6*80,y=6+Math.floor(i/6)*66,bad=[4,13,20,27].includes(i);

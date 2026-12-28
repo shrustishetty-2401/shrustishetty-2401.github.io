@@ -140,7 +140,7 @@ footer a:hover{color:#2130c4;text-decoration-thickness:3px}footer :focus-visible
 #more,#small a,#addr{display:inline-flex;align-items:center;min-height:44px}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.proj:hover .wag{animation:none}}
 </style></head><body>
-<a id="banner" href="#versions"><b class="ver">Version 1.6</b><span>A better me, every two weeks.</span><span id="next"></span></a>
+<a id="banner" href="#versions"><b class="ver">Version 1.7</b><span>A better me, every two weeks.</span><span id="next"></span></a>
 <main>
 <div id="hero">
 <header><p>Psst, this screen is a sketchpad. Draw on it.</p>
@@ -241,7 +241,7 @@ footer a:hover{color:#2130c4;text-decoration-thickness:3px}footer :focus-visible
 <text class="z" x="222" y="20">z</text><text class="z" x="233" y="0" style="font-size:18px">z</text></svg>
 </section>
 </main>
-<footer><span>Shrusti Shetty</span><span><span class="ver">Version 1.6</span><a href="release-notes.html">Release notes</a></span></footer>
+<footer><span>Shrusti Shetty</span><span><span class="ver">Version 1.7</span><a href="release-notes.html">Release notes</a></span></footer>
 <script>
 {
 const $=i=>document.getElementById(i),TAU=Math.PI*2;
@@ -325,7 +325,7 @@ function wy(px,t){
  return Math.max(-1.15,Math.min(1.15,v))*e*wave.a;
 }
 function frame(now){
- raf=0;const t=(now-t0)/1000,calm=still.matches,T=calm?1:Math.min(1,t/4.2),n=Math.floor(line.length*(1-(1-T)**1.7)),wt=calm?1:t;
+ raf=0;const t=Math.max(0,(now-t0)/1000),calm=still.matches,T=calm?1:Math.min(1,t/4.2),n=Math.floor(line.length*(1-(1-T)**1.7)),wt=calm?1:t;
  energy*=.95;plucks=plucks.filter(p=>t-p.t<2.5);
  g.clearRect(0,0,W,H);g.lineCap=g.lineJoin='round';g.strokeStyle=PAPER;g.lineWidth=W<820?3.5:5;
  g.beginPath();for(let i=0;i<n;i++){const p=line[i],y=p[2]===1?p[1]+wy(p[0],wt):p[1];i?g.lineTo(p[0],y):g.moveTo(p[0],y)}g.stroke();
@@ -343,20 +343,22 @@ let ac;function sing(u){
  const f=262*2**([0,2,4,7,9,12,14,16][Math.min(7,Math.floor(u*8))]/12),o=ac.createOscillator(),v=ac.createGain(),n=ac.currentTime;
  o.type='triangle';o.frequency.value=f;v.gain.setValueAtTime(0,n);v.gain.linearRampToValueAtTime(.16,n+.02);v.gain.exponentialRampToValueAtTime(.001,n+1.1);
  o.connect(v).connect(ac.destination);o.start(n);o.stop(n+1.15)}catch(e){}}
-// Boo Boo's voice: a real meow and purr, loaded only when someone reaches for the cat.
-let clip,said=0;const loadVoice=()=>clip||(clip=fetch('boo-boo.mp3').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).catch(()=>{clip=null}));
-let sound;async function speak(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume();
+// Boo Boo's own voice, loaded only when someone reaches for him. One file holds a meow and a purr: [start, length] in seconds.
+const MEOW=[.15,1.02],PURR=[1.32,2.9];let clip,said=0;const loadVoice=()=>clip||(clip=fetch('boo-boo-voice.mp3').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).catch(()=>{clip=null}));
+let sound;async function speak(grumpy){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume();
  if(!sound){const data=await loadVoice();if(!data)return;sound=sound||await ac.decodeAudioData(data.slice(0))}
- if(ac.currentTime<said)return;said=ac.currentTime+sound.duration;const n=ac.createBufferSource();n.buffer=sound;n.connect(ac.destination);n.start();self.catPlays=(self.catPlays||0)+1}catch(e){}}
+ if(ac.currentTime<said)return;const play=([from,len],at)=>{const n=ac.createBufferSource();n.buffer=sound;n.connect(ac.destination);n.start(at,from,len)},t=ac.currentTime+.02;
+ play(MEOW,t);said=t+MEOW[1];if(!grumpy){play(PURR,said-.1);said+=PURR[1]-.1}self.catPlays=(self.catPlays||0)+1}catch(e){}}
+self.booSpeak=()=>speak(true); // Mid-walk he only meows. Purring is for sitting down.
 for(const t of ['pointerenter','focus'])$('cat').addEventListener(t,loadVoice);
 // Boo Boo watches the pointer, blinks, and likes to be petted.
 let petting=0;const cat=$('cat'),flick=()=>{cat.classList.remove('flick');void cat.offsetWidth;cat.classList.add('flick')};
 addEventListener('pointermove',e=>{const r=cat.getBoundingClientRect(),x=e.clientX-r.left-r.width*.32,y=e.clientY-r.top-r.height*.4,d=Math.hypot(x,y)||1,k=Math.min(1,d/60);
  $('look').setAttribute('transform',`translate(${(x/d*5*k).toFixed(1)} ${(y/d*3*k).toFixed(1)})`)});
 setInterval(()=>{if(petting||still.matches||!seen)return;cat.classList.add('shut');setTimeout(()=>petting||cat.classList.remove('shut'),160)},4300);
-cat.addEventListener('click',()=>{clearTimeout(petting);cat.classList.add('shut');$('purr').textContent='Meow!';flick();speak();
- setTimeout(()=>{if(petting)$('purr').textContent='purrrr'},750);
- petting=setTimeout(()=>{petting=0;cat.classList.remove('shut');$('purr').textContent='Boo Boo'},3600)});
+cat.addEventListener('click',()=>{clearTimeout(petting);cat.classList.add('shut');$('purr').textContent='Meow!';flick();const long=MEOW[1]*1000;speak();
+ clearTimeout(cat.tag);cat.tag=setTimeout(()=>{if(petting)$('purr').textContent='purrrr'},long);
+ petting=setTimeout(()=>{petting=0;cat.classList.remove('shut');$('purr').textContent='Boo Boo'},long+2900)});
 const at=e=>{const r=hero.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
 let down=null;
 hero.addEventListener('pointerdown',e=>{if(e.button||e.target.closest('a,button'))return;down=at(e);cur=null});
@@ -381,16 +383,16 @@ pick(0);build();
 
 // Main release (every two weeks): set done:true, write its note, update current, and add it to release-notes.html.
 // Minor fix in between: only raise current (1.6, 1.7, 2.1) and add a short entry to release-notes.html.
-const current='1.6';
+const current='1.7';
 const versions=[
  {name:'1',day:[2026,12,28],done:true,note:'The first one. My story, five projects, a screen you can draw on, and Boo Boo the cat.'},
- {name:'1.5',day:[2026,12,28],done:true,note:'Spot the spam: a live demo you can try, with the full story of the pipeline behind it.'},{name:'2',day:[2027,1,11]},{name:'3',day:[2027,1,25]}];
+ {name:'1.5',day:[2026,12,28],done:true,note:'Spot the spam: a live demo you can try, with the full story of the pipeline behind it.'},{name:'2',day:[2027,1,11],joke:', unless the cat sits on the keyboard.'},{name:'3',day:[2027,1,25]}];
 const when=d=>new Date(d[0],d[1]-1,d[2]),say=d=>when(d).toLocaleDateString('en-US',{month:'short',day:'numeric'}),today=new Date().setHours(0,0,0,0);
 // Each flower is taller, with more leaves and petals, than the one before.
 const plant=n=>{const top=214-n*46,R=[0,17,30,42][n],leaf=(y,k)=>`<path class="ink" d="M110 ${y}q${k*14} -34 ${k*46} -26q${k*-8} 30 ${k*-46} 26z"/>`;
  let p='';if(n){for(let i=0;i<=120;i++){const a=Math.PI/2+i/120*TAU,v=R*(.55+.45*Math.abs(Math.sin((n+2)/2*(a-Math.PI/2))));p+=(i?'L':'M')+(110+Math.cos(a)*v).toFixed(1)+' '+(top-R*.55+Math.sin(a)*v).toFixed(1)}p=`<path class="ink" d="${p}z"/><circle class="ink" cx="110" cy="${top-R*.55}" r="${R*.24}"/>`}
  return`<path class="ink" d="M110 240V${top}"/>${leaf(n?222:top+6,-1)}${leaf(n?206:top+6,1)}${n>1?leaf(178,-1):''}${n>2?leaf(152,1):''}${p}`};
-$('grow').innerHTML=versions.map((v,i)=>`<li class="${v.done?'':'todo'}"><svg viewBox="0 0 220 244" aria-hidden="true">${plant(i)}<path d="M-1 240H221" style="fill:none;stroke:var(--line);stroke-width:5"/></svg><div><h3>Version ${v.name}</h3><p class="day">${v.done?say(v.day):when(v.day)<today?'Coming soon':'Planned for '+say(v.day)}</p>${v.note?`<p>${v.note}</p>`:''}</div></li>`).join('');
+$('grow').innerHTML=versions.map((v,i)=>`<li class="${v.done?'':'todo'}"><svg viewBox="0 0 220 244" aria-hidden="true">${plant(i)}<path d="M-1 240H221" style="fill:none;stroke:var(--line);stroke-width:5"/></svg><div><h3>Version ${v.name}</h3><p class="day">${v.done?say(v.day):when(v.day)<today?'Coming soon':'Planned for '+say(v.day)+(v.joke||'')}</p>${v.note?`<p>${v.note}</p>`:''}</div></li>`).join('');
 document.querySelectorAll('.ver').forEach(e=>e.textContent='Version '+current);
 {const n=versions.find(v=>!v.done);if(n&&when(n.day)>=today)$('next').textContent='Version '+n.name+' lands '+say(n.day)}
 
@@ -402,4 +404,22 @@ $('mails').innerHTML=Array.from({length:30},(_,i)=>{const x=6+i%6*80,y=6+Math.fl
 $('copy').addEventListener('click',async()=>{let ok=true;try{await navigator.clipboard.writeText('shettysrusti24@gmail.com')}catch(e){ok=false;getSelection().selectAllChildren($('addr'))}
  $('copy').textContent=ok?'Copied':'Selected, now copy it';setTimeout(()=>$('copy').textContent='Copy email',2200)});
 }
-</script></body></html>
+</script><script src="boo-walk.js" defer></script>
+<script>
+// Once a visit, at a random moment, Boo Boo walks along the top of a heading and "types" on it.
+addEventListener('DOMContentLoaded',()=>{
+ const seen=()=>{try{return sessionStorage.booWalked}catch(e){}},heads=[...document.querySelectorAll('section:not(#contact) h2')];let busyAt=0;
+ for(const t of ['pointerdown','keydown','wheel','touchmove'])addEventListener(t,()=>busyAt=performance.now(),{passive:true});
+ self.booStroll=h=>{
+  if(!self.Boo||Boo.busy||Boo.calm.matches)return false;const r=h.getBoundingClientRect(),old=h.textContent,node=h.firstChild,rg=document.createRange();
+  const mid=[...old].map((c,i)=>{rg.setStart(node,i);rg.setEnd(node,i+1);const b=rg.getBoundingClientRect();return b.left+b.width/2+scrollX}),out=[...old],right=Math.max(...mid);
+  h.setAttribute('aria-label',old);h.style.cssText='white-space:nowrap;height:'+r.height+'px';const home=document.getElementById('cat');home.style.visibility='hidden';
+  Boo.walk({x:-140,end:document.documentElement.clientWidth+10,y:r.top+scrollY+r.height*.14,rest:right,sorry:'sorry. the letters were warm.',
+   step:x=>{mid.forEach((m,i)=>{if(m<x&&out[i]===old[i]&&old[i]!==' ')out[i]=Boo.mash()[0]});h.textContent=out.join('')},
+   done:()=>{h.textContent=old;h.removeAttribute('style');h.removeAttribute('aria-label');home.style.visibility=''}});
+  return true};
+ const look=()=>{const free=performance.now()-busyAt>2500&&!document.hidden,h=free&&heads.find(h=>{const r=h.getBoundingClientRect();return r.top>140&&r.bottom<innerHeight-40&&r.height<parseFloat(getComputedStyle(h).fontSize)*1.6});
+  if(h&&booStroll(h)){try{sessionStorage.booWalked=1}catch(e){}}else setTimeout(look,2500)};
+ if(!seen()&&!matchMedia('(prefers-reduced-motion: reduce)').matches)setTimeout(look,12000+Math.random()*25000)});
+</script>
+</body></html>

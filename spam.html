@@ -9,7 +9,7 @@
 <style>
 :root{color-scheme:light;--blue:#2130c4;--ink:#141d80;--pink:#ffb0d0;--paper:#fff;--fur:#8f95ab;--gut:max(4vw,18px)}
 *,::before,::after{box-sizing:border-box}*{min-width:0}
-body{margin:0;background:#fff;color:var(--ink);font:17px/1.55 Figtree,system-ui,sans-serif}
+body{margin:0;background:#fff;color:var(--ink);font:17px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
 a{color:inherit;text-underline-offset:4px}
 p{margin:0}
 :focus-visible{outline:3px solid var(--blue);outline-offset:4px;border-radius:4px}
@@ -80,7 +80,7 @@ footer a{display:inline-flex;align-items:center;min-height:44px}
 <div id="play">
 <div><label for="msg">Your message</label>
 <textarea id="msg" maxlength="600" spellcheck="false">Congratulations! You have won a free prize. Call 09061234567 now to claim your £500 cash.</textarea>
-<div id="tries"><span>Or try:</span><button id="t0">A prize</button><button id="t1">A friend</button><button id="t2">A tricky one</button></div></div>
+<div id="tries"><span>Or try:</span><button id="t0">A prize</button><button id="t1">A friend</button><button id="t2">A tricky one</button><button id="paws">Let the cat type</button></div></div>
 <div id="judge" data-v="none"><svg viewBox="0 0 215 150" aria-hidden="true">
 <path d="M166 134C190 132 204 124 206 104" style="fill:none;stroke:#fff;stroke-width:21;stroke-linecap:round"/><path d="M160 134C190 132 204 124 206 104" style="fill:none;stroke:var(--fur);stroke-width:12;stroke-linecap:round"/>
 <path class="fur" d="M46 144C38 116 44 92 64 86 100 58 160 70 176 112 181 126 180 144 172 144Z"/><path class="ln" d="M124 140C116 114 136 98 158 108"/>
@@ -144,8 +144,9 @@ function tokens(text){
 const score=t=>[...new Set(tokens(t).map(x=>x.k))].reduce((n,k)=>n+(Object.hasOwn(M.weights,k)?M.weights[k]:0),M.bias);
 self.spamScore=score;
 const list=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' and '+a.at(-1);
+let typing=false;
 function judge(){
- if(!M)return;const text=msg.value,T=tokens(text),read=$('read');read.textContent='';
+ if(!M)return;if(typing){$('judge').dataset.v='none';$('verdict').textContent='That’s not spam. That’s Boo Boo.';$('dot').style.left='50%';$('read').textContent=msg.value;$('say').textContent='Your message will be back as soon as he leaves.';return}const text=msg.value,T=tokens(text),read=$('read');read.textContent='';
  if(!T.length){$('judge').dataset.v='none';$('verdict').textContent='Waiting for words';$('dot').style.left='50%';$('say').textContent='Type a message, or press one of the examples.';return}
  const s=score(text),spam=s>0,w=k=>Object.hasOwn(M.weights,k)?M.weights[k]:0;
  $('judge').dataset.v=spam?'spam':'good';
@@ -160,6 +161,24 @@ function judge(){
  $('say').textContent=line+' Pink words point to spam, outlined words point to normal.'}
 msg.addEventListener('input',judge);
 tries.forEach((t,i)=>$('t'+i).addEventListener('click',()=>{msg.value=t;judge()}));
+// Boo Boo leaves his seat and walks over the message box. The visitor's text always comes back.
+let mine='',idle=0,walks=0;
+const seat=$('judge').querySelector('svg');
+function restore(){if(!typing)return;typing=false;msg.value=mine;seat.style.visibility='';judge()}
+function paws(){
+ if(typing||!M||!self.Boo||Boo.busy)return;typing=true;mine=msg.value;let junk=mine?' ':'';const add=()=>{junk+=Boo.mash();msg.value=mine+junk;judge()};walks++;
+ if(Boo.calm.matches){for(let i=0;i<9;i++)add();$('say').textContent='Boo Boo sat on the keyboard. He looks guilty, but he isn’t sorry.';setTimeout(restore,3000);return}
+ judge();seat.style.visibility='hidden';const r=msg.getBoundingClientRect(),L=r.left+scrollX;
+ Boo.walk({x:Math.max(-140,L-150),end:Math.min(document.documentElement.clientWidth+10,L+r.width+20),y:r.bottom+scrollY-10,rest:L+r.width*.82,sorry:'sorry. the keyboard was warm.',step:x=>{if(x>L&&x<L+r.width)add()},done:restore})}
+const wait=()=>{clearTimeout(idle);if(walks<2)idle=setTimeout(()=>{const r=msg.getBoundingClientRect();if(!document.hidden&&r.top>60&&r.bottom<innerHeight)paws();else wait()},walks?45000:9000)};
+// The moment the visitor wants the box back, Boo Boo is gone and their text is restored.
+const shoo=()=>{if(typing){if(Boo.busy)Boo.stop();else restore()}wait()};
+for(const t of ['beforeinput','pointerdown','paste'])msg.addEventListener(t,shoo);
+msg.addEventListener('keydown',e=>{if(!['Shift','Control','Alt','Meta','Tab'].includes(e.key))shoo()});
+$('tries').addEventListener('click',e=>{if(e.target.id==='paws')paws()});
+tries.forEach((t,i)=>$('t'+i).addEventListener('pointerdown',shoo));
+tries.forEach((t,i)=>$('t'+i).addEventListener('click',shoo,true));
+wait();
 fetch('spam-model.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{M=d;judge()}).catch(()=>{$('verdict').textContent='Boo Boo is napping';$('say').textContent='The checker didn’t load. Please refresh the page to try again.'});
 }
-</script></body></html>
+</script><script src="boo-walk.js" defer></script></body></html>

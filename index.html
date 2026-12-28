@@ -225,7 +225,7 @@ footer a:hover{color:#2130c4;text-decoration-thickness:3px}footer :focus-visible
 </section>
 <section id="versions" class="pink">
 <h2>Better every version</h2>
-<p>This site is never quite finished, and neither am I. Every two weeks I release a new version with something I’ve learned, built or improved.</p>
+<p>This site is never quite finished, and neither am I. A main version lands every two weeks with something I’ve learned or built. Small fixes arrive in between, as versions like 1.6.</p>
 <ol id="grow"></ol>
 </section>
 <section id="contact">
@@ -372,7 +372,9 @@ const io=new IntersectionObserver(e=>{seen=e[0].isIntersecting;if(seen)kick()});
 document.fonts?.ready.then(build);
 pick(0);build();
 
-// Releases. To ship one: set done:true and write its note here, then add it to release-notes.html.
+// Main release (every two weeks): set done:true, write its note, update current, and add it to release-notes.html.
+// Minor fix in between: only raise current (1.6, 1.7, 2.1) and add a short entry to release-notes.html.
+const current='1.5';
 const versions=[
  {name:'1',day:[2026,12,28],done:true,note:'The first one. My story, five projects, a screen you can draw on, and Boo Boo the cat.'},
  {name:'1.5',day:[2026,12,28],done:true,note:'Spot the spam: a live demo you can try, with the full story of the pipeline behind it.'},{name:'2',day:[2027,1,11]},{name:'3',day:[2027,1,25]}];
@@ -382,8 +384,8 @@ const plant=n=>{const top=214-n*46,R=[0,17,30,42][n],leaf=(y,k)=>`<path class="i
  let p='';if(n){for(let i=0;i<=120;i++){const a=Math.PI/2+i/120*TAU,v=R*(.55+.45*Math.abs(Math.sin((n+2)/2*(a-Math.PI/2))));p+=(i?'L':'M')+(110+Math.cos(a)*v).toFixed(1)+' '+(top-R*.55+Math.sin(a)*v).toFixed(1)}p=`<path class="ink" d="${p}z"/><circle class="ink" cx="110" cy="${top-R*.55}" r="${R*.24}"/>`}
  return`<path class="ink" d="M110 240V${top}"/>${leaf(n?222:top+6,-1)}${leaf(n?206:top+6,1)}${n>1?leaf(178,-1):''}${n>2?leaf(152,1):''}${p}`};
 $('grow').innerHTML=versions.map((v,i)=>`<li class="${v.done?'':'todo'}"><svg viewBox="0 0 220 244" aria-hidden="true">${plant(i)}<path d="M-1 240H221" style="fill:none;stroke:var(--line);stroke-width:5"/></svg><div><h3>Version ${v.name}</h3><p class="day">${v.done?say(v.day):when(v.day)<today?'Coming soon':'Planned for '+say(v.day)}</p>${v.note?`<p>${v.note}</p>`:''}</div></li>`).join('');
-document.querySelectorAll('.ver').forEach(e=>e.textContent='Version '+versions.filter(v=>v.done).at(-1).name);
-{const n=versions.find(v=>!v.done);if(n&&when(n.day)>=today)$('next').textContent='Next one: '+say(n.day)}
+document.querySelectorAll('.ver').forEach(e=>e.textContent='Version '+current);
+{const n=versions.find(v=>!v.done);if(n&&when(n.day)>=today)$('next').textContent='Version '+n.name+' lands '+say(n.day)}
 
 // Thirty envelopes; four are spam.
 $('mails').innerHTML=Array.from({length:30},(_,i)=>{const x=6+i%6*80,y=6+Math.floor(i/6)*66,bad=[4,13,20,27].includes(i);

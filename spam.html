@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Spot the spam, Shrusti Shetty</title>
+<meta name="description" content="Type a message and see whether it looks like spam, then follow the data pipeline behind it: Airflow, Snowflake, dbt and Preset.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="icon.svg" type="image/svg+xml"><meta name="theme-color" content="#2130c4">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600&family=Kalam:wght@700&family=Shrikhand&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--blue:#2130c4;--ink:#141d80;--pink:#ffb0d0;--paper:#fff;--fur:#8f95ab;--gut:max(4vw,18px)}
+*,::before,::after{box-sizing:border-box}*{min-width:0}
+body{margin:0;background:#fff;color:var(--ink);font:17px/1.55 Figtree,system-ui,sans-serif}
+a{color:inherit;text-underline-offset:4px}
+p{margin:0}
+:focus-visible{outline:3px solid var(--blue);outline-offset:4px;border-radius:4px}
+#demo :focus-visible{outline-color:var(--pink)}
+section{padding:clamp(48px,7vw,96px) var(--gut)}
+h1,h2,h3{margin:0;font-family:Shrikhand,Georgia,serif;font-weight:400;line-height:1.05}
+h1{font-size:clamp(44px,8.6vw,118px)}h2{font-size:clamp(36px,5.4vw,70px)}h3{font-size:25px}
+.lead{margin-top:16px;font-size:clamp(18px,1.7vw,21px);max-width:62ch}
+.back{display:inline-flex;align-items:center;min-height:44px}
+#demo{background:var(--blue);color:#fff;padding-top:14px;padding-bottom:clamp(40px,5vw,72px)}
+#demo h1{margin-top:clamp(12px,2vw,28px)}
+#play{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:28px clamp(28px,5vw,80px);margin-top:32px;align-items:end}
+label{display:block;font-weight:600;margin-bottom:8px}
+textarea{display:block;width:100%;min-height:150px;padding:18px 20px;border:0;border-radius:22px 22px 22px 4px;background:#fff;color:var(--ink);font:19px/1.45 Figtree,sans-serif;resize:vertical}
+#tries{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:16px}
+#tries button{min-height:44px;padding:0 18px;border:2px solid var(--pink);border-radius:99px;background:none;color:var(--pink);font:600 16px Figtree,sans-serif;cursor:pointer}
+#tries button:hover{background:var(--pink);color:var(--ink)}
+#judge{text-align:center}
+#judge svg{display:block;width:min(100%,330px);margin:auto;overflow:visible}
+#verdict{font:400 clamp(28px,3.4vw,44px)/1.1 Shrikhand,Georgia,serif;margin-top:14px}
+#meter{position:relative;height:16px;margin:18px 0 6px;border-radius:99px;background:linear-gradient(90deg,#fff,var(--pink))}
+#meter i{position:absolute;top:-6px;width:28px;height:28px;margin-left:-14px;border:4px solid #15172b;border-radius:50%;background:#fff;left:50%;transition:left .35s}
+.ends{display:flex;justify-content:space-between;font-size:16px}
+#why{margin-top:32px;padding-top:24px;border-top:3px solid #fff}
+#read{font-size:20px;line-height:1.75;overflow-wrap:anywhere;white-space:pre-wrap;max-width:62ch}
+mark{padding:2px 5px;border-radius:6px;background:var(--pink);color:var(--ink)}
+mark.ok{background:none;color:#fff;box-shadow:inset 0 0 0 2px #fff}
+#say{margin-top:12px;max-width:62ch}
+.fur{fill:var(--fur);stroke:var(--paper);stroke-width:4.5;stroke-linejoin:round}
+.pk{fill:#d9a3bb}.dk{fill:#15172b}.eye{fill:#e6df72;stroke:#15172b;stroke-width:2}
+.ln{fill:none;stroke:#15172b;stroke-width:3;stroke-linecap:round}.wh{fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round}
+.bell{fill:#d58ff0;stroke:#15172b;stroke-width:2.5}
+.spam,.good,.nospam{display:none}
+[data-v=spam] .spam,[data-v=good] .good,[data-v=none] .nospam,[data-v=good] .nospam{display:inline}
+[data-v=good] .open{display:none}
+[data-v=spam] .head{animation:no .28s ease-in-out 3}
+.head{transform-origin:68px 98px}
+@keyframes no{25%{transform:rotate(-6deg)}75%{transform:rotate(6deg)}}
+#steps{list-style:none;margin:48px 0 0;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}
+#steps li{position:relative;padding:48px 20px 0 0}
+#steps li::before{content:"";position:absolute;left:0;right:0;top:11px;height:5px;background:var(--blue)}
+#steps li:last-child::before{right:0}
+#steps li::after{content:"";position:absolute;left:0;top:0;width:27px;height:27px;border:5px solid var(--blue);border-radius:50%;background:#fff}
+#steps li:nth-child(4)::after{background:var(--pink)}
+#steps p{margin-top:8px}
+.pink{background:var(--pink)}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:36px clamp(28px,6vw,96px);margin-top:36px}
+.two p+p{margin-top:12px}
+.bar{margin-top:18px}.bar b{display:flex;justify-content:space-between;gap:12px}
+.bar i{display:block;height:34px;margin-top:6px;border-radius:0 99px 99px 0;background:var(--blue)}
+.bar i.lite{background:#fff;box-shadow:inset 0 0 0 4px var(--blue)}
+.two h3+p{margin-top:10px}
+@media(min-width:900px){textarea{min-height:250px}#judge{margin-top:-90px}}
+.num{font:400 clamp(44px,6vw,80px)/1 Shrikhand,Georgia,serif;margin-bottom:10px}
+footer{background:var(--pink);padding:14px var(--gut);display:flex;flex-wrap:wrap;gap:0 24px}
+footer a{display:inline-flex;align-items:center;min-height:44px}
+@media(max-width:899px){
+ #play,.two{grid-template-columns:minmax(0,1fr)}#judge svg{width:220px}
+ #steps{grid-template-columns:minmax(0,1fr)}#steps li{padding:0 0 32px 48px}#steps li:last-child{padding-bottom:0}
+ #steps li::before{left:11px;right:auto;top:8px;bottom:-8px;width:5px;height:auto}#steps li:last-child::before{display:none}
+}
+@media(prefers-reduced-motion:reduce){[data-v=spam] .head{animation:none}#meter i{transition:none}}
+</style></head><body>
+<section id="demo">
+<a class="back" href="index.html#spam">Back to my portfolio</a>
+<h1>Spot the spam</h1>
+<p class="lead">Type a message and Boo Boo will judge it. Nothing you type leaves this page.</p>
+<div id="play">
+<div><label for="msg">Your message</label>
+<textarea id="msg" maxlength="600" spellcheck="false">Congratulations! You have won a free prize. Call 09061234567 now to claim your £500 cash.</textarea>
+<div id="tries"><span>Or try:</span><button id="t0">A prize</button><button id="t1">A friend</button><button id="t2">A tricky one</button></div></div>
+<div id="judge" data-v="none"><svg viewBox="0 0 215 150" aria-hidden="true">
+<path d="M166 134C190 132 204 124 206 104" style="fill:none;stroke:#fff;stroke-width:21;stroke-linecap:round"/><path d="M160 134C190 132 204 124 206 104" style="fill:none;stroke:var(--fur);stroke-width:12;stroke-linecap:round"/>
+<path class="fur" d="M46 144C38 116 44 92 64 86 100 58 160 70 176 112 181 126 180 144 172 144Z"/><path class="ln" d="M124 140C116 114 136 98 158 108"/>
+<path class="fur" d="M50 144Q48 129 62 129 76 129 75 144ZM79 144Q78 129 91 129 105 129 104 144ZM122 144Q122 130 138 130 154 130 153 144Z"/>
+<path d="M42 92Q68 114 96 91" style="fill:none;stroke:#15172b;stroke-width:9"/>
+<g class="head"><path class="fur" d="M30 50 25 11Q26 3 33 8L54 28Q67 24 81 28L101 8Q108 3 109 11L106 50Q110 62 106 74 96 98 68 98 40 98 30 76 26 62 30 50Z"/><path class="pk" d="M35 41 32 19 48 31ZM101 41 102 19 87 31Z"/>
+<g class="open"><circle class="eye" cx="50" cy="58" r="10.5"/><circle class="eye" cx="86" cy="58" r="10.5"/><ellipse class="dk" cx="50" cy="59" rx="4" ry="7"/><ellipse class="dk" cx="86" cy="59" rx="4" ry="7"/></g>
+<g class="spam"><path d="M37 44H63V57L37 51ZM73 57V44H99V51Z" style="fill:var(--fur)"/><path class="ln" d="M38 50 62 57M98 50 74 57"/><path class="dk" d="M58 82Q68 78 78 82 77 95 68 95 59 95 58 82Z"/><path d="M61 82 63 88 65 81.500M71 81.500 73 88 75 82" style="fill:#fff"/></g>
+<path class="ln good" d="M41 58Q50 66 59 58M77 58Q86 66 95 58"/>
+<path class="dk" d="M62 72H74L68 79Z"/><path class="ln nospam" d="M68 79Q63 87 56 83M68 79Q73 87 80 83"/><path class="wh" d="M40 74 16 70M40 80 18 84M96 74 120 70M96 80 118 84"/></g>
+<circle class="bell" cx="69" cy="112" r="7"/><path class="ln" d="M69 113V118"/><path d="M0 146H215" style="stroke:#fff;stroke-width:5"/></svg>
+<p id="verdict" role="status">Boo Boo is thinking</p>
+<div id="meter" aria-hidden="true"><i id="dot"></i></div><div class="ends" aria-hidden="true"><span>Normal</span><span>Spam</span></div></div>
+</div>
+<div id="why"><p id="read"></p><p id="say"></p></div>
+</section>
+<section>
+<h2>The pipeline behind it</h2>
+<p class="lead">This started as a data engineering project: take a raw file of labeled messages and turn it into something a person can trust and read. Both Airflow jobs are scheduled to run every day.</p>
+<ol id="steps">
+<li><h3>Raw file</h3><p>5,572 messages, each already labeled as spam or normal.</p></li>
+<li><h3>Airflow</h3><p>Loads the file in batches of 500, then counts the rows to confirm they arrived.</p></li>
+<li><h3>Snowflake</h3><p>Stores the raw messages in one table, untouched.</p></li>
+<li><h3>dbt</h3><p>Adds message length, word count and a spam flag. Tests for repeated IDs, missing values and unknown labels.</p></li>
+<li><h3>Preset</h3><p>Charts the split between spam and normal, and how long each kind runs.</p></li>
+</ol>
+</section>
+<section class="pink">
+<h2>What the data showed</h2>
+<div class="two">
+<div><h3>Spam talks more</h3>
+<div class="bar"><b><span>Spam</span><span>139 characters on average</span></b><i style="width:100%"></i></div>
+<div class="bar"><b><span>Normal</span><span>71 characters on average</span></b><i class="lite" style="width:51%"></i></div></div>
+<div><h3>The data had surprises</h3>
+<p>403 rows are exact repeats of another row. The ID tests can’t catch that, because every copy gets its own ID.</p>
+<p>The file is described as email, but it reads like text messages: short, full of phone numbers and “txt” spelling.</p></div>
+</div>
+</section>
+<section>
+<h2>How good is the checker?</h2>
+<p class="lead">The checker was added for this page and isn’t part of the original pipeline. It learned from 4,068 of the messages, with repeats removed, and was tested on 1,017 it had never seen.</p>
+<div class="two">
+<div><p class="num">105 of 118</p><p>spam messages caught. The other 13 slipped through.</p></div>
+<div><p class="num">0 of 899</p><p>normal messages wrongly called spam.</p></div>
+<div><h3>How it decides</h3><p>Each word has a weight learned from the data. The checker adds them up, along with signs such as long numbers, money and links. A total above zero means spam. It’s logistic regression, small enough to run in your browser.</p></div>
+<div><h3>Where it fails</h3><p>The messages are old, many from British phones in the 2000s. It knows ringtone offers and prize lines well, but newer scams can get past it. Press “A tricky one” to see that happen.</p></div>
+</div>
+</section>
+<footer><a href="index.html#projects">See my other projects</a><a href="release-notes.html">Release notes</a></footer>
+<script>
+{
+const $=i=>document.getElementById(i),msg=$('msg'),NAMES=['#link','#money','#longnumber','#number'];
+const SAY={'#link':'a link','#money':'an amount of money','#longnumber':'a long number','#number':'a number'};
+const tries=[msg.value,'hey are you still coming over for dinner tonight? mum made too much rice','Your parcel is held. Pay a small fee at www.parcel-fee.example to release it'];
+let M=null;
+// Must match tokens() in train_spam.py.
+function tokens(text){
+ const re=/(https?:\/\/\S+|www\.\S+)|([£$€]\s?\d[\d.,]*)|(\d{5,})|(\d+)|([a-z]+(?:'[a-z]+)*)/g,s=text.toLowerCase().replace(/\u2019/g,"'"),out=[];
+ for(const m of s.matchAll(re)){const i=[1,2,3,4,5].find(j=>m[j]!==undefined);if(i===5&&m[0].length<2)continue;out.push({k:i===5?m[0]:NAMES[i-1],a:m.index,b:m.index+m[0].length})}
+ return out}
+const score=t=>[...new Set(tokens(t).map(x=>x.k))].reduce((n,k)=>n+(Object.hasOwn(M.weights,k)?M.weights[k]:0),M.bias);
+self.spamScore=score;
+const list=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' and '+a.at(-1);
+function judge(){
+ if(!M)return;const text=msg.value,T=tokens(text),read=$('read');read.textContent='';
+ if(!T.length){$('judge').dataset.v='none';$('verdict').textContent='Waiting for words';$('dot').style.left='50%';$('say').textContent='Type a message, or press one of the examples.';return}
+ const s=score(text),spam=s>0,w=k=>Object.hasOwn(M.weights,k)?M.weights[k]:0;
+ $('judge').dataset.v=spam?'spam':'good';
+ const v=spam?'Hiss! Looks like spam':'Purrrr. Looks normal';if($('verdict').textContent!==v)$('verdict').textContent=v;
+ $('dot').style.left=(4+92/(1+Math.exp(-s*.6)))+'%';
+ let p=0;for(const x of T){const n=w(x.k);read.append(text.slice(p,x.a));p=x.b;
+  if(Math.abs(n)<.5)read.append(text.slice(x.a,x.b));else{const m=document.createElement('mark');m.textContent=text.slice(x.a,x.b);if(n<0)m.className='ok';read.append(m)}}
+ read.append(text.slice(p));
+ const top=[...new Set(T.map(x=>x.k))].filter(k=>spam?w(k)>.3:w(k)<-.3).sort((a,b)=>Math.abs(w(b))-Math.abs(w(a))).slice(0,3).map(k=>SAY[k]||'“'+k+'”');
+ let line=top.length?(spam?'What gave it away: ':'What made it look normal: ')+list(top)+'.':spam?'No single word gave it away.':'Nothing here looks much like the spam it learned from.';
+ if(text===tries[2])line='Boo Boo got this one wrong. It’s a typical parcel scam, but none of the older messages it learned from mention a parcel in a scam.';
+ $('say').textContent=line+' Pink words point to spam, outlined words point to normal.'}
+msg.addEventListener('input',judge);
+tries.forEach((t,i)=>$('t'+i).addEventListener('click',()=>{msg.value=t;judge()}));
+fetch('spam-model.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{M=d;judge()}).catch(()=>{$('verdict').textContent='Boo Boo is napping';$('say').textContent='The checker didn’t load. Please refresh the page to try again.'});
+}
+</script></body></html>

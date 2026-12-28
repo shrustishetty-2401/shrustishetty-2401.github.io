@@ -182,8 +182,8 @@ footer a:hover{color:#2130c4;text-decoration-thickness:3px}footer :focus-visible
 <article class="proj" id="spam">
 <figure><svg viewBox="0 0 480 330" id="mails" role="img" aria-label="Thirty envelopes, four of them crossed out as spam"></svg><figcaption>13.4% were spam: about 4 in every 30</figcaption></figure>
 <div><h3>Spam email pipeline</h3>
-<p>An end-to-end pipeline for 5,572 labeled emails. Airflow loads them into Snowflake, dbt transforms them and tests for duplicates, gaps and bad values, and a Preset dashboard shows the results.</p>
-<p>A second Airflow job turns each email into an embedding stored in Pinecone, so you can search by meaning instead of exact words.</p>
+<p>An end-to-end pipeline for 5,572 labeled emails. Airflow loads them into Snowflake, dbt transforms them and tests for duplicate IDs, gaps and bad labels, and a Preset dashboard shows the results.</p>
+<p>In the same project, a separate Airflow job turns Medium articles into embeddings stored in Pinecone, so you can search them by meaning instead of exact words.</p>
 <p class="stack">Airflow, Snowflake, dbt, Preset, Docker, Pinecone</p></div>
 </article>
 <article class="proj" id="plates">
@@ -243,7 +243,7 @@ footer a:hover{color:#2130c4;text-decoration-thickness:3px}footer :focus-visible
 {
 const $=i=>document.getElementById(i),TAU=Math.PI*2;
 const projects=[
- ['Loads 5,572 labeled emails into Snowflake, transforms and tests them with dbt, and makes them searchable by meaning.','Airflow, Snowflake, dbt, Docker, Pinecone'],
+ ['Loads 5,572 labeled emails into Snowflake, transforms and tests them with dbt, and charts the results in Preset.','Airflow, Snowflake, dbt, Preset, Docker'],
  ['Finds a number plate in a photo and reads it, even in low light or motion blur. Built in a team of four and published in IJAEM.','Python, OpenCV, CNN, OCR'],
  ['Wave a hand to play, pause, change the volume or switch tabs, using ultrasonic sensors.','Arduino, Python, PyAutoGUI']];
 const hero=$('hero'),band=$('band'),cv=$('c'),g=cv.getContext('2d');

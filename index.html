@@ -140,7 +140,7 @@ footer a:hover{color:#2130c4;text-decoration-thickness:3px}footer :focus-visible
 #more,#small a,#addr{display:inline-flex;align-items:center;min-height:44px}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.proj:hover .wag{animation:none}}
 </style></head><body>
-<a id="banner" href="#versions"><b class="ver">Version 1.7</b><span>A better me, every two weeks.</span><span id="next"></span></a>
+<a id="banner" href="#versions"><b class="ver">Version 2</b><span>A better me, every two weeks.</span><span id="next"></span></a>
 <main>
 <div id="hero">
 <header><p>Psst, this screen is a sketchpad. Draw on it.</p>
@@ -197,7 +197,8 @@ footer a:hover{color:#2130c4;text-decoration-thickness:3px}footer :focus-visible
 <div><h3>Number plate reader</h3>
 <p>A computer-vision system that finds a number plate in a photo, cleans up the image, separates the characters and reads them. Our team of four tuned it for low light, motion blur and partly hidden plates, and compared CNN models to balance accuracy with speed.</p>
 <p>Published as “Automatic Number Plate Recognition System” in the International Journal of Advances in Engineering and Management, vol. 3, issue 5, pp. 211 to 214.</p>
-<p class="stack">Python, OpenCV, CNN, OCR</p></div>
+<p class="stack">Python, OpenCV, CNN, OCR</p>
+<p><a class="try" href="plates.html">Try the plate reader</a></p></div>
 </article>
 <article class="proj" id="gestures">
 <figure><svg viewBox="0 0 480 320" role="img" aria-label="A hand waving above two ultrasonic sensors">
@@ -241,7 +242,7 @@ footer a:hover{color:#2130c4;text-decoration-thickness:3px}footer :focus-visible
 <text class="z" x="222" y="20">z</text><text class="z" x="233" y="0" style="font-size:18px">z</text></svg>
 </section>
 </main>
-<footer><span>Shrusti Shetty</span><span><span class="ver">Version 1.7</span><a href="release-notes.html">Release notes</a></span></footer>
+<footer><span>Shrusti Shetty</span><span><span class="ver">Version 2</span><a href="release-notes.html">Release notes</a></span></footer>
 <script>
 {
 const $=i=>document.getElementById(i),TAU=Math.PI*2;
@@ -383,10 +384,10 @@ pick(0);build();
 
 // Main release (every two weeks): set done:true, write its note, update current, and add it to release-notes.html.
 // Minor fix in between: only raise current (1.6, 1.7, 2.1) and add a short entry to release-notes.html.
-const current='1.7';
+const current='2';
 const versions=[
  {name:'1',day:[2026,12,28],done:true,note:'The first one. My story, five projects, a screen you can draw on, and Boo Boo the cat.'},
- {name:'1.5',day:[2026,12,28],done:true,note:'Spot the spam: a live demo you can try, with the full story of the pipeline behind it.'},{name:'2',day:[2027,1,11],joke:', unless the cat sits on the keyboard.'},{name:'3',day:[2027,1,25]}];
+ {name:'1.5',day:[2026,12,28],done:true,note:'Spot the spam: a live demo you can try, with the full story of the pipeline behind it.'},{name:'2',day:[2026,12,29],done:true,note:'Read my plate: a live demo of my number plate project.'},{name:'3',day:[2027,1,25]}];
 const when=d=>new Date(d[0],d[1]-1,d[2]),say=d=>when(d).toLocaleDateString('en-US',{month:'short',day:'numeric'}),today=new Date().setHours(0,0,0,0);
 // Each flower is taller, with more leaves and petals, than the one before.
 const plant=n=>{const top=214-n*46,R=[0,17,30,42][n],leaf=(y,k)=>`<path class="ink" d="M110 ${y}q${k*14} -34 ${k*46} -26q${k*-8} 30 ${k*-46} 26z"/>`;

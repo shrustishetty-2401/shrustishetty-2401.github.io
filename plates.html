@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Read my plate, Shrusti Shetty</title>
+<meta name="description" content="Type a number plate, make the photo dark, blurry or tilted, and watch a small reader find it, clean it, split it and read it.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="icon.svg" type="image/svg+xml"><meta name="theme-color" content="#2130c4">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600&family=Overpass+Mono:wght@700&family=Shrikhand&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--blue:#2130c4;--ink:#141d80;--pink:#ffb0d0;--gut:max(4vw,18px)}
+*,::before,::after{box-sizing:border-box}*{min-width:0}
+body{margin:0;background:#fff;color:var(--ink);font:17px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+a{color:inherit;text-underline-offset:4px}p{margin:0}
+:focus-visible{outline:3px solid var(--blue);outline-offset:4px;border-radius:4px}#demo :focus-visible{outline-color:#fff}
+section{padding:clamp(48px,7vw,96px) var(--gut)}
+h1,h2,h3{margin:0;font-family:Shrikhand,Georgia,serif;font-weight:400;line-height:1.05}
+h1{font-size:clamp(44px,8.6vw,118px)}h2{font-size:clamp(36px,5.4vw,70px)}h3{font-size:25px}
+.lead{margin-top:16px;font-size:clamp(18px,1.7vw,21px);max-width:62ch}
+.back{display:inline-flex;align-items:center;min-height:44px}
+#demo{background:var(--blue);color:#fff;padding-top:14px;padding-bottom:clamp(40px,5vw,72px)}
+#demo h1{margin-top:clamp(12px,2vw,28px)}
+#play{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:28px clamp(28px,5vw,72px);margin-top:32px;align-items:center}
+canvas{display:block;width:100%;height:auto;border-radius:18px;background:#fff}
+label{display:flex;justify-content:space-between;gap:12px;font-weight:600}
+#plate{display:block;width:100%;min-height:60px;margin:6px 0 20px;padding:6px 18px;border:0;border-radius:14px;background:#fff;color:#1a1c2c;font:700 clamp(24px,2.6vw,32px) 'Overpass Mono',monospace;text-transform:uppercase}
+input[type=range]{display:block;width:100%;height:44px;margin:0 0 6px;accent-color:var(--pink);cursor:pointer}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
+button{min-height:44px;padding:0 18px;border:2px solid var(--pink);border-radius:99px;background:none;color:var(--pink);font:600 16px Figtree,sans-serif;cursor:pointer}
+button:hover,button[aria-pressed=true]{background:var(--pink);color:var(--ink)}
+#verdict{margin-top:30px;padding-top:24px;border-top:3px solid #fff;font:400 clamp(28px,4vw,52px)/1.1 Shrikhand,Georgia,serif}
+#why{margin-top:8px;font-size:18px}
+#steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:28px clamp(18px,2.4vw,36px);margin-top:28px;align-items:start}
+#steps p{margin:6px 0 12px;min-height:3.1em}#steps canvas{border-radius:10px}
+#chars{display:flex;flex-wrap:wrap;gap:6px}
+#chars span{flex:0 0 46px;padding:4px 0 6px;border-radius:8px;background:#fff;color:#1a1c2c;text-align:center;font:700 25px/1.15 'Overpass Mono',monospace}
+#chars small{display:block;font:600 13px/1.2 Figtree,sans-serif}#chars .low{background:var(--pink)}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:36px clamp(28px,6vw,96px);margin-top:36px}.two h3+p{margin-top:10px}.two p+p{margin-top:12px}
+.pink{background:var(--pink)}
+.bar{margin-top:18px}.bar b{display:flex;justify-content:space-between;gap:12px}.bar i{display:block;height:30px;margin-top:6px;border-radius:0 99px 99px 0;background:var(--blue)}
+#bars{max-width:900px;margin-top:28px}
+footer{background:var(--pink);padding:14px var(--gut);display:flex;flex-wrap:wrap;gap:0 24px}footer a{display:inline-flex;align-items:center;min-height:44px}
+@media(max-width:899px){#play,.two{grid-template-columns:minmax(0,1fr)}#steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){#steps{grid-template-columns:minmax(0,1fr)}#steps p{min-height:0}}
+</style></head><body>
+<section id="demo">
+<a class="back" href="index.html#plates">Back to my portfolio</a>
+<h1>Read my plate</h1>
+<p class="lead">Type a number plate, then make the photo worse. Can the computer still read it? Nothing you type leaves this page.</p>
+<div id="play">
+<canvas id="photo" width="640" height="400" role="img" aria-label="A drawn car seen from behind, with your number plate on it"></canvas>
+<div><label for="plate">Your plate</label><input id="plate" maxlength="10" value="BOO BOO 1" autocomplete="off" autocapitalize="characters" spellcheck="false">
+<label for="dark">Darkness <span id="darkv"></span></label><input id="dark" type="range" min="0" max="100" value="35">
+<label for="blur">Blur <span id="blurv"></span></label><input id="blur" type="range" min="0" max="100" value="20">
+<label for="tilt">Tilt <span id="tiltv"></span></label><input id="tilt" type="range" min="-20" max="20" value="-7">
+<div class="row"><button id="worst">Make it awful</button><button id="best">Clear it up</button><button id="cat" aria-pressed="false">Let the cat sit on it</button></div></div>
+</div>
+<p id="verdict" role="status">Getting ready</p><p id="why"></p>
+<div id="steps">
+<div><h3>Find it</h3><p>Look for a row of dark marks of about the same height.</p><canvas id="c1" width="320" height="200" aria-hidden="true"></canvas></div>
+<div><h3>Clean it</h3><p>Straighten the plate and bring back the contrast.</p><canvas id="c2" width="480" height="96" aria-hidden="true"></canvas></div>
+<div><h3>Split it</h3><p>Cut it into single characters.</p><canvas id="c3" width="480" height="96" aria-hidden="true"></canvas></div>
+<div><h3>Read it</h3><p>Name each one, and say how sure it is.</p><div id="chars"></div></div>
+</div>
+</section>
+<section>
+<h2>The project behind it</h2>
+<p class="lead">In spring 2021, four of us built a system that reads number plates from photos. It used a neural network to find the plate, cleaned up the image, separated the characters and read them.</p>
+<div class="two">
+<div><h3>The hard part</h3><p>Real photos are dark, blurry and often partly covered. We tuned the cleaning steps and trained on altered images so the system could cope, and compared several networks to balance accuracy with speed.</p></div>
+<div><h3>The paper</h3><p>We published the results as “Automatic Number Plate Recognition System” in the International Journal of Advances in Engineering and Management, vol. 3, issue 5, pp. 211 to 214.</p></div>
+</div>
+</section>
+<section class="pink">
+<h2>How well does this one read?</h2>
+<p class="lead">Each bar is 200 new plates, drawn with random letters and digits. A plate counts only if every character is right.</p>
+<div id="bars"></div>
+</section>
+<section>
+<h2>What’s different here</h2>
+<div class="two">
+<div><h3>It’s a new, smaller reader</h3><p>This demo was made for this page and isn’t our original code. It finds the plate with simple image rules instead of a network. A small neural network then reads the characters. It learned from 13,095 of them, cut from practice plates that were darkened, blurred and tilted.</p></div>
+<div><h3>Where it fails</h3><p>Heavy blur melts letters together, so B turns into 8 and W into M. A covered plate can’t be read at all. It has only seen drawn plates, so real street photos would be much harder for it.</p></div>
+</div>
+</section>
+<footer><a href="index.html#projects">See my other projects</a><a href="release-notes.html">Release notes</a></footer>
+<script src="plate-reader.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i),P=Plate,photo=$('photo').getContext('2d',{willReadFrequently:true}),PINK='#ff5fa2';
+$('bars').innerHTML=[['Clear photo',198],['Tilted 15 degrees',199],['Almost completely dark',188],['Quite blurry',183],['Very blurry',157],['As blurry as it gets',120]].map(([t,n])=>`<div class="bar"><b><span>${t}</span><span>${n} of 200</span></b><i style="width:${n/2}%"></i></div>`).join('');
+let cat=false,model=null,running=false,again=false,touched=0;
+const strip=(id,s,boxes)=>{const c=$(id),k=c.getContext('2d');k.fillStyle='#fff';k.fillRect(0,0,c.width,c.height);if(!s)return;
+ const t=document.createElement('canvas');t.width=s.w;t.height=s.h;const im=new ImageData(s.w,s.h);s.px.forEach((v,i)=>{im.data[i*4]=im.data[i*4+1]=im.data[i*4+2]=v*255;im.data[i*4+3]=255});t.getContext('2d').putImageData(im,0,0);
+ const z=Math.min(c.width/s.w,c.height/s.h),x=(c.width-s.w*z)/2,y=(c.height-s.h*z)/2;k.drawImage(t,x,y,s.w*z,s.h*z);if(boxes){k.strokeStyle=PINK;k.lineWidth=4;for(const b of boxes)k.strokeRect(x+b.x0*z-2,y+b.y0*z-3,(b.x1-b.x0)*z+4,(b.y1-b.y0)*z+6)}};
+async function run(){
+ if(running){again=true;return}running=true;
+ const text=$('plate').value.toUpperCase().replace(/[^A-Z0-9 ]/g,'').trim(),dark=$('dark').value/100,blur=$('blur').value/100,tilt=+$('tilt').value;
+ $('darkv').textContent=Math.round(dark*100)+'%';$('blurv').textContent=Math.round(blur*100)+'%';$('tiltv').textContent=tilt+'°';
+ try{
+  await P.scene(photo,{text,tilt,cat});const gray=P.worsen(photo,{dark,blur});model??=await P.load();
+  const f=text?P.find(gray):null,s=f&&P.clean(f),boxes=s?P.split(s):[],got=boxes.map(b=>P.read(P.crop(s,b),model)),said=got.map(g=>g.ch).join(''),want=text.replace(/ /g,'');
+  const k=$('c1').getContext('2d');k.drawImage($('photo'),0,0,320,200);
+  if(f){k.save();k.scale(.5,.5);k.translate(f.cx,f.cy);k.rotate(f.ang);k.strokeStyle=PINK;k.lineWidth=8;k.strokeRect(f.a,-f.h*.9,f.b-f.a,f.h*1.8);k.restore()}
+  strip('c2',s);strip('c3',s,boxes);
+  $('chars').replaceChildren(...got.map(g=>{const e=document.createElement('span'),m=document.createElement('small');e.textContent=g.ch;m.textContent=Math.min(99,Math.round(g.p*100))+'%';if(g.p<.7)e.className='low';e.append(m);return e}));
+  let v,w='';const low=got.filter(g=>g.p<.7).length;
+  if(!text){v='An invisible car?';w='Type a plate to start.'}
+  else if(!said){v='It lost the plate';w=cat?'In its defense, there is a cat on it.':'It couldn’t find a row of letters in this photo.'}
+  else if(said===want){v='It reads '+said+'. Correct!';w=cat?'Even with a cat in the way. Impressive.':low?'It got there, but it wasn’t sure about the pink ones.':dark>.7||blur>.7?'Even in a photo this bad.':'Try making the photo worse.'}
+  else{v='It reads '+said+'. Wrong!';w=cat?'Boo Boo is sitting on the evidence.':'The plate says '+want+'. '+(said.length!==want.length?'Some characters ran together or went missing.':'Some characters look too much alike in this photo.')}
+  if($('verdict').textContent!==v)$('verdict').textContent=v;$('why').textContent=w;
+ }catch(e){$('verdict').textContent='The reader didn’t load';$('why').textContent='Please refresh the page to try again.'}
+ running=false;if(again){again=false;requestAnimationFrame(run)}}
+const set=(d,b,t)=>{$('dark').value=d;$('blur').value=b;$('tilt').value=t;run()},sit=on=>{cat=on;$('cat').setAttribute('aria-pressed',on);$('cat').textContent=on?'Move the cat':'Let the cat sit on it';run()};
+for(const i of ['plate','dark','blur','tilt'])$(i).addEventListener('input',()=>{touched=performance.now();run()});
+$('worst').addEventListener('click',()=>set(88,82,14));$('best').addEventListener('click',()=>{if(cat)sit(false);set(0,0,0)});$('cat').addEventListener('click',()=>{touched=1e9;sit(!cat)});
+// Boo Boo may sit down uninvited, once, while nobody is touching the controls.
+if(Math.random()<.4)setTimeout(function wait(){if(touched>1e8)return;const r=$('photo').getBoundingClientRect();if(performance.now()-touched>6000&&r.top>-100&&r.bottom<innerHeight+100&&!document.hidden){touched=1e9;sit(true)}else setTimeout(wait,3000)},14000);
+run();
+}
+</script></body></html>
